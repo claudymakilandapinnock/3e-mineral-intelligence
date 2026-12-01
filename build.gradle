@@ -1,3 +1,13 @@
-plugins {
-    id 'com.android.application' version '8.7.3' apply false
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.threeminining.mineralintelligence'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.threeminining.mineralintelligence'
+        minSdk 23
+        targetSdk 35
+        versionCode 30
+        versionName '3.0.0'
+    }
 }
