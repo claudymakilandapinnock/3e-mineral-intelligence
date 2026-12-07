@@ -172,27 +172,59 @@ $("scanPhoto").onchange = e => {
     t("scanReady");
 };
 
+ 
+
 $("scanBtn").onclick = () => {
-  const file = $("scanPhoto").files[0];
+  const status = $("scanStatus");
 
-  if (!file) {
-    $("scanStatus").textContent = t("scanEmpty");
-    return;
+  try {
+    const file = $("scanPhoto").files[0];
+
+    if (!file) {
+      status.textContent = "Please select a photograph first.";
+      alert("Please select a photograph first.");
+      return;
+    }
+
+    const sampleId = $("scanSampleId").value.trim();
+
+    const observations = [
+      ...document.querySelectorAll(".obs:checked")
+    ].map(x => x.value);
+
+    const report =
+      "3E MINERAL INTELLIGENCE\n" +
+      "VISUAL REVIEW PREPARED\n\n" +
+      "Image: " + file.name + "\n" +
+      "Sample ID: " + (sampleId || "Not specified") + "\n\n" +
+      "FIELD OBSERVATIONS:\n" +
+      (observations.length
+        ? observations.join("\n")
+        : "No observations selected") +
+      "\n\n" +
+      "AI identification is not yet installed.\n" +
+      "Copper grade (Cu %) and gold grade (Au g/t) " +
+      "require laboratory assay or validated XRF.";
+
+    status.style.whiteSpace = "pre-wrap";
+    status.textContent = report;
+
+    alert(report);
+
+  } catch (error) {
+    status.textContent = "Scanner error: " + error.message;
+    alert("Scanner error: " + error.message);
   }
-
-  const sampleId = $("scanSampleId").value.trim();
-  const observations = [...document.querySelectorAll(".obs:checked")]
-    .map(x => x.value);
-
-  $("scanStatus").textContent =
-    "VISUAL REVIEW PREPARED\n" +
-    "Image: " + file.name + "\n" +
-    "Sample: " + (sampleId || "Not specified") + "\n" +
-    "Field observations: " +
-    (observations.length ? observations.join(", ") : "None selected") +
-    "\n\nNo AI mineral prediction is available yet. Copper grade (Cu %) and gold grade (Au g/t) cannot be determined from this photograph.";
 };
 
+
+
+
+ 
+
+
+
+ 
 $("clearScanBtn").onclick = () => {
   if (scanImageUrl) URL.revokeObjectURL(scanImageUrl);
   scanImageUrl = "";
