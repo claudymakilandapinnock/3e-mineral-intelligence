@@ -147,10 +147,62 @@ $("csvBtn").onclick=()=>{let keys=["id","block","type","depth","date","minerals"
 $("jsonBtn").onclick=()=>download("3E_IS45_backup.json",JSON.stringify({app:"3E Mining",version:1,records},null,2),"application/json");
 $("restore").onchange=async e=>{try{let j=JSON.parse(await e.target.files[0].text());let arr=j.records||j.samples;if(!Array.isArray(arr))throw Error();if(confirm("Replace records on this device with this backup?")){records=arr;save();alert(t("restored"))}}catch{alert("Invalid backup file")}e.target.value=""};
 function language(){let ids={subtitle:"subtitle",scannerIntro:"scannerIntro",scanPhotoLabel:"scanPhotoLabel",scanContextLabel:"scanContextLabel",scanNotesLabel:"scanNotesLabel",scanScope:"scanScopeTitle",scanScience:"scanScience",overview:"overview",total:"totalLabel",pending:"pendingLabel",blocks:"blocksTitle",form:"formTitle",id:"lId",block:"lBlock",type:"lType",depth:"lDepth",date:"lDate",minerals:"lMinerals",cert:"lCert",status:"lStatus",gps:"lGps",gpsBtn:"gpsBtn",photo:"lPhoto",photoNote:"photoNote",notes:"lNotes",save:"saveBtn",clear:"clearBtn",required:"required",register:"registerTitle",empty:"empty",report:"reportTitle",reportDesc:"reportDesc",science:"science",local:"localWarning"};for(let k in ids)$(ids[k]).textContent=t(k);$("navDash").textContent=t("dash");$("navAdd").textContent=t("add");$("navSamples").textContent=t("samples");$("navScanner").textContent=t("scanner");$("navReports").textContent=t("reports");$("scanBtn").textContent=t("scanBtn");$("clearScanBtn").textContent=t("clearScan");$("search").placeholder=t("search");$("csvBtn").textContent=t("csv");$("jsonBtn").textContent=t("json");render()}
-let scanImageUrl="";
-$("scanPhoto").onchange=e=>{let f=e.target.files[0];if(!f)return;if(scanImageUrl)URL.revokeObjectURL(scanImageUrl);scanImageUrl=URL.createObjectURL(f);$("scanPreview").src=scanImageUrl;$("scanPreview").classList.remove("hidden");$("scanStatus").textContent=t("scanReady")};
-$("scanBtn").onclick=()=>{if(!$("scanPhoto").files.length){$("scanStatus").textContent=t("scanEmpty");return}$("scanStatus").textContent=t("scanReady")};
-$("clearScanBtn").onclick=()=>{if(scanImageUrl)URL.revokeObjectURL(scanImageUrl);scanImageUrl="";$("scanPhoto").value="";$("scanPreview").removeAttribute("src");$("scanPreview").classList.add("hidden");$("scanStatus").textContent="Photo selected. No embedded AI model is installed in this version. Use the field-observation checklist below; this is not automated mineral identification. A photo cannot establish Cu % or Au g/t."};
+
+
+let scanImageUrl = "";
+
+$("scanPhoto").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    $("scanStatus").textContent = "Please select a valid image.";
+    $("scanPhoto").value = "";
+    return;
+  }
+
+  if (scanImageUrl) URL.revokeObjectURL(scanImageUrl);
+  scanImageUrl = URL.createObjectURL(file);
+  $("scanPreview").src = scanImageUrl;
+  $("scanPreview").classList.remove("hidden");
+
+  $("scanStatus").textContent =
+    "Photo loaded: " + file.name +
+    " (" + (file.size / 1024).toFixed(1) + " KB). " +
+    t("scanReady");
+};
+
+$("scanBtn").onclick = () => {
+  const file = $("scanPhoto").files[0];
+
+  if (!file) {
+    $("scanStatus").textContent = t("scanEmpty");
+    return;
+  }
+
+  const sampleId = $("scanSampleId").value.trim();
+  const observations = [...document.querySelectorAll(".obs:checked")]
+    .map(x => x.value);
+
+  $("scanStatus").textContent =
+    "VISUAL REVIEW PREPARED\n" +
+    "Image: " + file.name + "\n" +
+    "Sample: " + (sampleId || "Not specified") + "\n" +
+    "Field observations: " +
+    (observations.length ? observations.join(", ") : "None selected") +
+    "\n\nNo AI mineral prediction is available yet. Copper grade (Cu %) and gold grade (Au g/t) cannot be determined from this photograph.";
+};
+
+$("clearScanBtn").onclick = () => {
+  if (scanImageUrl) URL.revokeObjectURL(scanImageUrl);
+  scanImageUrl = "";
+  $("scanPhoto").value = "";
+  $("scanPreview").removeAttribute("src");
+  $("scanPreview").classList.add("hidden");
+  $("scanStatus").textContent = t("scanEmpty");
+};
+
+
 $("language").onchange=e=>{lang=e.target.value;language()};
 render();
 
