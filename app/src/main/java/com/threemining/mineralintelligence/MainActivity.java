@@ -1,5 +1,4 @@
-
-package com.threemining.mineralintelligence;
+package com.threeminining.mineralintelligence;
 
 import android.app.Activity;
 import android.content.Intent;
